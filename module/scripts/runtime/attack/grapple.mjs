@@ -37,7 +37,7 @@ import { readUnitFactors } from "../../adapter/movement/units.mjs";
 import { CORE_SOUNDS } from "../../core/table/action-feedback.mjs";
 import { alertGM } from "../table/gm-alert.mjs";
 import { route } from "../router.mjs";
-import { log, loc, notice, rolledAndShown, tokenOfActor } from "../shared.mjs";
+import { log, loc, notice, rolledAndShown, settledTotal, tokenOfActor } from "../shared.mjs";
 import { shownName } from "../table/shown-name.mjs";
 
 /* -------------------------------------------- */
@@ -247,14 +247,19 @@ async function escapeRestraint(actor, { effect, item, ability, skill, dc }) {
   const rolls = await rolledAndShown(() => skill
     ? actor.rollSkill({ skill, ...(ability ? { ability } : {}), target: dc }, { configure: false })
     : actor.rollAbilityCheck({ ability, target: dc }, { configure: false }));
-  const total = rolls?.[0]?.total;
+  const total = await settledTotal(rolls?.[0]);
   if ( !Number.isFinite(total) ) return false;
   const free = total >= dc;
   escapeNotice(actor, free);
   log(`${actor.name} ${free ? "breaks free of" : "does not break free of"} ${item.name} (${total} vs DC ${dc})`);
   ui.notifications.info(loc(free ? "Entrave.Libere" : "Entrave.Rate", { name: actor.name, source: item.name }));
-  if ( free ) await effect.delete();
+  if ( free ) await endHold(effect);
   return free;
+}
+
+/** Removes what held the creature, unless it ended while the check was being settled (the grappler moved away, the spell ended). */
+async function endHold(effect) {
+  if ( effect.parent?.effects.has(effect.id) ) await effect.delete();
 }
 
 /** §252 : l'issue d'une évasion, chez tous (texte flottant et son), après les dés 3D. */
@@ -306,11 +311,11 @@ async function attemptEscape(actor) {
   const advantage = actor.flags?.dnd5e?.powerfulBuild === true;
   if ( advantage ) log(`${actor.name}: Advantage on the escape check (Powerful Build)`);
   const rolls = await rolledAndShown(() => actor.rollSkill({ skill, target: dc, ...(disadvantage ? { disadvantage: true } : {}), ...(advantage ? { advantage: true } : {}) }, { configure: false }));
-  const total = rolls?.[0]?.total;
+  const total = await settledTotal(rolls?.[0]);
   if ( !Number.isFinite(total) ) return false;
   escapeNotice(actor, total >= dc);
   if ( total >= dc ) {
-    await effect.delete();
+    await endHold(effect);
     log(`${actor.name} escapes (${total} vs DC ${dc})`);
     ui.notifications.info(loc("Empoignade.Echappe", { name: actor.name, by: shownName(grapplerOf(effect)) }));
     return true;

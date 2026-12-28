@@ -11,7 +11,7 @@ vi.mock("../module/scripts/runtime/router.mjs", () => ({ route: (hook, handler) 
 const notices = [];
 const said = [];
 vi.mock("../module/scripts/runtime/shared.mjs", () => ({
-  log: () => {}, loc: k => k, esc: s => s, isExecutor: () => true, rolledAndShown: fn => fn(),
+  log: () => {}, loc: k => k, esc: s => s, isExecutor: () => true, rolledAndShown: fn => fn(), settledTotal: async roll => roll?.total ?? null,
   notice: (token, text, kind, opts) => notices.push({ text, kind, ...opts }),
   say: async (speaker, content, flags, { whisper }={}) => { said.push({ content, whisper }); }
 }));

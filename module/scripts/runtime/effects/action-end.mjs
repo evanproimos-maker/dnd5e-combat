@@ -20,7 +20,7 @@ import { setStatus } from "../../adapter/effects/conditions.mjs";
 import { combatantFor, readBudget, writeBudget, isOwnTurn } from "../../adapter/turn/turn.mjs";
 import { joinToken } from "../engine/actions.mjs";
 import { saveActivityOf } from "../engine/triggers.mjs";
-import { log, loc, locEsc, notice, rolledAndShown, say, viaActiveGM } from "../shared.mjs";
+import { log, loc, locEsc, notice, rolledAndShown, say, settledTotal, viaActiveGM } from "../shared.mjs";
 import { shownName } from "../table/shown-name.mjs";
 import { askAnyway } from "../turn/turn.mjs";
 import { askChoice } from "../../adapter/engine/choices.mjs";
@@ -114,7 +114,7 @@ export async function endFor(token, target, ending) {
     const rolls = skill
       ? await token.actor.rollSkill({ skill, ...(ability ? { ability } : {}), target: dc }, { configure: false })
       : await token.actor.rollAbilityCheck({ ability, target: dc }, { configure: false });
-    const total = rolls?.[0]?.total;
+    const total = await settledTotal(rolls?.[0]);
     if ( !Number.isFinite(total) ) return false;
     log(`${token.name} ${total >= dc ? "frees" : "fails to free"} ${target.name} from ${ending.item.name} (${total} vs DC ${dc})`);
     if ( total < dc ) { ui.notifications.info(loc("Fin.Rate", { name: token.name, target: target.name, source: ending.item.name })); return false; }
@@ -144,7 +144,7 @@ async function offerAtTurnStart(combatant) {
     const rolls = await rolledAndShown(() => skill
       ? actor.rollSkill({ skill, ...(ability ? { ability } : {}), target: dc }, { configure: false })
       : actor.rollAbilityCheck({ ability, target: dc }, { configure: false }));
-    const total = rolls?.[0]?.total;
+    const total = await settledTotal(rolls?.[0]);
     const success = Number.isFinite(total) && (total >= dc);
     log(`${ending.item.name}: ${actor.name} studies (${total} vs DC ${dc}) — ${success ? "escapes" : "stays"}`);
     await say({ actor }, locEsc(success ? "Fin.Etude.Reussie" : "Fin.Etude.Ratee", { name: actor.name, item: ending.item.name, total, dc }),

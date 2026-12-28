@@ -21,7 +21,7 @@ import { payAction } from "../effects/action-end.mjs";
 import { approachDoor } from "../engine/actions.mjs";
 import { setDoorState } from "../../adapter/movement/door-click.mjs";
 import { doorInReach, mayUseDoor, tryLocked } from "./door-reach.mjs";
-import { log, loc, notice, say, esc, viaActiveGM, rolledAndShown } from "../shared.mjs";
+import { log, loc, notice, say, esc, viaActiveGM, rolledAndShown, settledTotal } from "../shared.mjs";
 
 export const LOCK_QUERY = `${MODULE_ID}.doorLock`;
 export const LOCK_FAILURE_SETTING = "lockFailure";
@@ -137,7 +137,7 @@ async function rollFor(actor, method, event) {
   const rolls = await rolledAndShown(() => (method === "pick")
     ? actor.rollToolCheck({ tool: "thief", ability: "dex", event }, { configure: false })
     : actor.rollSkill({ skill: "ath", ability: "str", event, ...(hasCrowbar(actor) ? { advantage: true } : {}) }, { configure: false }));
-  const total = rolls?.[0]?.total;
+  const total = await settledTotal(rolls?.[0]);
   return Number.isFinite(total) ? total : null;
 }
 

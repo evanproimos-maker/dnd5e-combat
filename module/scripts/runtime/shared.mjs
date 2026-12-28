@@ -1,6 +1,7 @@
 /** Ce que tout le runtime partage (SPEC §13, S1) : une seule définition de chaque chose. */
 
 import { MODULE_ID } from "../constants.mjs";
+import { createSettling } from "../core/rolls/settled.mjs";
 import { actionSound, noticeText } from "../core/table/action-feedback.mjs";
 import { logQuiet } from "../quiet.mjs";
 
@@ -200,6 +201,15 @@ export async function rolledAndShown(roll) {
   if ( message ) await waitForDice(message);
   return rolls;
 }
+
+/**
+ * What a verdict on a check must read, instead of `rolls[0].total`: `settledTotal(roll)`, the total once the after-roll questions are
+ * answered. The listeners that ask them (runtime/rolls/heroic.mjs, runtime/rolls/roll-bonus.mjs) note it with `noteSettling`. No timer here:
+ * each question closes with the window delay, and a check nobody has a question about is not held at all.
+ */
+const settling = createSettling();
+export const noteSettling = settling.note;
+export const settledTotal = settling.total;
 
 /** Le token (document) d'un acteur : celui d'un acteur de token, sinon le premier actif. */
 export const tokenOfActor = actor => actor?.token ?? actor?.getActiveTokens?.(false, true)?.[0] ?? null;

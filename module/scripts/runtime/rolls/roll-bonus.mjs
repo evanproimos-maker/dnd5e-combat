@@ -29,7 +29,7 @@ import { heroicAfter } from "./heroic.mjs";
 import { offerAtInitiative, noteLaterInitiative } from "./at-initiative.mjs";
 import { registerFamilyFirst } from "./family-first.mjs";
 import { route } from "../router.mjs";
-import { log, say, locEsc, logQuiet } from "../shared.mjs";
+import { log, say, locEsc, logQuiet, noteSettling } from "../shared.mjs";
 import { sideOf } from "../../adapter/table/factions.mjs";
 
 /** Le nom du test : la compétence, l'outil ou la caractéristique. */
@@ -39,6 +39,7 @@ function checkName({ skill, tool, ability }) {
   return CONFIG.DND5E.abilities?.[ability]?.label ?? ability ?? "";
 }
 
+/** The questions after a check, one after the other; gives the total they leave (undefined: this roll is not asked about). */
 async function onCheckRolled(rolls, { skill=null, tool=null, ability=null, subject }={}) {
   const actor = subject;
   const total = rolls?.[0]?.total;
@@ -63,6 +64,7 @@ async function onCheckRolled(rolls, { skill=null, tool=null, ability=null, subje
   // le DD, la question le dit, et rien sur une réussite ni quand le dé ne pourrait pas suffire.
   const inspired = await offerInspiration(actor, { what, total: rolled + added, needed: dc, test: true });
   if ( inspired ) log(`${actor.name}: Bardic Inspiration on their check, ${rolled + added} + ${inspired} = ${rolled + added + inspired}`);
+  return rolled + added + inspired;
 }
 
 /** Sur le client qui écrit l'initiative : est-ce la première que reçoit ce combattant ? (lu au `updateCombatant`, partout) */
@@ -252,7 +254,7 @@ export function registerRollBonus() {
   // dnd5e 6.0 : documents/actor/actor.mjs — `dnd5e.roll${name}` après un test de compétence, d'outil ou de caractéristique, sur le
   // client qui l'a lancé (`subject` = l'acteur).
   for ( const hook of ["dnd5e.rollAbilityCheck", "dnd5e.rollSkill", "dnd5e.rollToolCheck"] ) {
-    route(hook, onCheckRolled, { label: "check die not offered" });
+    route(hook, (rolls, data) => noteSettling(rolls?.[0], onCheckRolled(rolls, data)), { label: "check die not offered" });
   }
   route("preUpdateCombatant", onPreUpdateCombatant, { label: "first Initiative not recorded" });
   route("updateCombatant", onUpdateCombatant, { executor: true, label: "Initiative die not offered" });

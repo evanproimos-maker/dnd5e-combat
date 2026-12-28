@@ -19,7 +19,7 @@ import { speakerTokenOf } from "../../adapter/turn/turn.mjs";
 import { lengthIn } from "../../adapter/movement/units.mjs";
 import { contentOf, identifierOf } from "../../adapter/content/content.mjs";
 import { route } from "../router.mjs";
-import { log, loc, notice } from "../shared.mjs";
+import { log, loc, notice, settledTotal } from "../shared.mjs";
 import { reactionState } from "../../adapter/engine/reactions.mjs";
 import { slotsFor, spendSlot } from "../../adapter/turn/ready.mjs";
 import { spendBudget } from "../turn/neighbours.mjs";
@@ -77,7 +77,7 @@ async function resolveStep(item, caster, spell, step, rule) {
   if ( !ends ) {
     // §306 (repasse C11) : Briseur de sorts (Abjurateur 10) — « vous ajoutez votre bonus de maîtrise au test » de Dissipation de la magie.
     const breaker = (identifierOf(item).id === "dispel-magic") && caster.items.some(i => identifierOf(i).id === "spell-breaker");
-    total = await castingCheck(caster, castingAbilityOf(item, caster), step.dc, { bonus: breaker ? (Number(caster.system.attributes?.prof) || 0) : 0 });
+    total = await castingCheck(caster, castingAbilityOf(item, caster), step.dc, { bonus: breaker ? (Number(caster.system.attributes?.prof) || 0) : 0, settle: settledTotal });
     if ( breaker ) log(`${caster.name}: Spell Breaker, proficiency bonus added to the check (${total})`);
     ends = (total !== null) && (total >= step.dc);
   }

@@ -8,7 +8,7 @@ const routes = [];
 let asked = 0;
 vi.mock("../module/scripts/runtime/router.mjs", () => ({ route: (hook, fn, opts) => routes.push({ hook, fn, opts }) }));
 vi.mock("../module/scripts/runtime/shared.mjs", () => ({
-  loc: key => key, log: () => {}, notice: vi.fn(), tokenOfActor: () => null, waitForDice: async () => {}
+  loc: key => key, log: () => {}, notice: vi.fn(), noteSettling: (roll, promise) => promise, tokenOfActor: () => null, waitForDice: async () => {}
 }));
 vi.mock("../module/scripts/adapter/rolls/heroic.mjs", async orig => ({
   ...(await orig()),

@@ -8,10 +8,12 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 
 const routes = new Map();
 const calls = [];
+let noted = null;
 const state = { heroic: null, others: false, bonus: 0, choice: null };
 
 vi.mock("../module/scripts/runtime/router.mjs", () => ({ route: (hook, handler) => routes.set(hook, [...(routes.get(hook) ?? []), handler]) }));
-vi.mock("../module/scripts/runtime/shared.mjs", () => ({ log: () => {}, say: async () => {}, locEsc: k => k, logQuiet: () => {} }));
+vi.mock("../module/scripts/runtime/shared.mjs", () => ({ log: () => {}, say: async () => {}, locEsc: k => k, logQuiet: () => {},
+  noteSettling: (roll, promise) => { noted = promise; return promise; } }));
 vi.mock("../module/scripts/runtime/queue.mjs", () => ({ enqueue: (key, fn) => fn() }));
 vi.mock("../module/scripts/adapter/table/factions.mjs", () => ({ sideOf: () => ({}) }));
 vi.mock("../module/scripts/adapter/content/content.mjs", () => ({
@@ -69,6 +71,26 @@ describe("ROL-94 — after a free check: Heroic Inspiration first, then the roll
     answer({ total: 16, kept: 14 });
     await done;
     expect(order()).toEqual(["heroic", "own", "bardic"]);
+  });
+});
+
+describe("the total a verdict of the engine waits for", () => {
+  it("noted at once, before any answer: the reroll and the added die are both in it", async () => {
+    let answer;
+    state.heroic = new Promise(resolve => { answer = resolve; });
+    state.bonus = 3;
+    const done = rollSkill({ total: 9, dc: 15 });
+    const settled = noted;
+    answer({ total: 12, kept: 10 });
+    await done;
+    expect(await settled).toBe(15);
+  });
+
+  it("nothing used: the total of the roll; a roll nobody is asked about: no total of its own", async () => {
+    await rollSkill({ total: 9, dc: 15 });
+    expect(await noted).toBe(9);
+    await rollSkill({ groupRoll: true });
+    expect(await noted).toBe(undefined);
   });
 });
 

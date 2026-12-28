@@ -31,7 +31,7 @@ import { cellsAtGap, footprintDistance } from "../../core/spells/orders.mjs";
 import { fleeGaps, withdrawCells } from "../../core/spells/flee.mjs";
 import { opportunityThreats, resolveOpportunity, splitForReady, movedByReaction } from "./reactions.mjs";
 import { route } from "../router.mjs";
-import { loc, notice, log, rolledAndShown } from "../shared.mjs";
+import { loc, notice, log, rolledAndShown, settledTotal } from "../shared.mjs";
 import { shownName } from "../table/shown-name.mjs";
 import { areEnemies } from "../../adapter/table/factions.mjs";
 import { onTeleport } from "../movement/teleport.mjs";
@@ -524,7 +524,7 @@ export async function jumpTo(token, point, { high=false, configure=true, highOff
     ui.notifications.info(loc("Saut.Atterrissage", { name: token.name, dc: LANDING_DC }));
     // §252 : la chute attend la fin des dés 3D, puis se voit et s'entend chez tous.
     const rolls = await rolledAndShown(() => token.actor.rollSkill({ skill: "acr", ability: "dex", target: LANDING_DC }, { configure }));
-    const total = rolls?.[0]?.total;
+    const total = await settledTotal(rolls?.[0]);
     if ( Number.isFinite(total) && (total < LANDING_DC) ) {
       await token.actor.toggleStatusEffect("prone", { active: true });
       notice(token, { key: "Saut.ATerre" }, "refused", { all: true, action: "land", outcome: "failure" });

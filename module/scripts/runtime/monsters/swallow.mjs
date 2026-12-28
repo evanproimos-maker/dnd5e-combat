@@ -26,7 +26,7 @@ import {
 import { committedPosition, turnKeyAt, turnKeyOf } from "../../adapter/turn/turn.mjs";
 import { placeItemEffect } from "../../adapter/effects/effects.mjs";
 import { route } from "../router.mjs";
-import { log, loc } from "../shared.mjs";
+import { log, loc, settledTotal } from "../shared.mjs";
 import { askAnyway } from "../turn/turn.mjs";
 import { isObjectToken } from "../../adapter/movement/bodies.mjs";
 import { endUsage } from "../engine/lifecycle.mjs";
@@ -92,7 +92,7 @@ export async function escapeSwallow(actor) {
   if ( !inside || !Number.isFinite(dc) ) return null;
   const skill = Array.from(check.associated ?? [])[0] ?? "ath";
   const rolls = await actor.rollSkill({ skill, target: dc }, { configure: false });
-  const total = rolls?.[0]?.total;
+  const total = await settledTotal(rolls?.[0]);
   if ( !Number.isFinite(total) ) return false;
   const free = total >= dc;
   log(`${actor.name} ${free ? "escapes from" : "doesn't escape from"} ${inside.token.name} (${total} vs DC ${dc})`);

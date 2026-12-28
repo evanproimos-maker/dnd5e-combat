@@ -36,7 +36,7 @@ import { attackReactors, askAttackReactions, rememberAttackMods } from "./reacti
 import { keepPendingAttack } from "./actions.mjs";
 import { seersOf, foretellFor } from "../../adapter/characters/portent.mjs";
 import { route } from "../router.mjs";
-import { log, loc, say, locEsc, notice, waitForDice } from "../shared.mjs";
+import { log, loc, say, locEsc, notice, settledTotal, waitForDice } from "../shared.mjs";
 import { isSpellCast, scrollReadingFor, scrollActivityOf } from "../../adapter/items/scrolls.mjs";
 import { castLevelFor } from "../../adapter/spells/counter.mjs";
 import { absorbPlan } from "../../core/spells/counter.mjs";
@@ -253,10 +253,11 @@ async function passScrollCheck(activity, origin, reading) {
   const rolls = reading.skill
     ? await actor.rollSkill({ skill: reading.skill, ability: reading.ability, target: reading.dc }, { configure: false })
     : await actor.rollAbilityCheck({ ability: reading.ability, target: reading.dc }, { configure: false });
-  const total = rolls?.[0]?.total ?? null;
+  const first = rolls?.[0]?.total ?? null;
   // Le verdict attend l'animation de Dice So Nice (règle DAS) : le message du test est le dernier de ce lecteur portant ce total.
-  const card = (total === null) ? null : game.messages.contents.findLast(m => (m.speaker?.actor === actor.id) && (m.rolls?.[0]?.total === total));
+  const card = (first === null) ? null : game.messages.contents.findLast(m => (m.speaker?.actor === actor.id) && (m.rolls?.[0]?.total === first));
   if ( card ) await waitForDice(card);
+  const total = await settledTotal(rolls?.[0]);
   const ok = (total !== null) && (total >= reading.dc);
   log(`${origin.name} reads ${scrollActivityOf(activity)?.item?.name ?? activity.item.name} (level ${reading.level}): check ${total ?? "—"} vs DC ${reading.dc} -> ${ok ? "the spell goes through" : "the spell vanishes from the scroll"}`);
   if ( ok ) return true;

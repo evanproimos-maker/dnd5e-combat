@@ -15,7 +15,7 @@ import { actsFor, needsCheck } from "../../core/engine/requests.mjs";
 import { KNOCKED_OUT_FLAG, FIRST_AID_DC, isKnockedOut } from "../../adapter/health/knockout.mjs";
 import { hiddenFrom, isHidden } from "../../adapter/vision/stealth.mjs";
 import { route } from "../router.mjs";
-import { log, loc, locEsc, notice, say, viaOwnerOrGM, rolledAndShown } from "../shared.mjs";
+import { log, loc, locEsc, notice, say, viaOwnerOrGM, rolledAndShown, settledTotal } from "../shared.mjs";
 
 export const SURPRISE_SETTING = "surpriseFromStealth";
 export const WAKE_QUERY = `${MODULE_ID}.wake`;
@@ -61,7 +61,7 @@ export async function firstAid(token, target) {
   if ( !actor || !isKnockedOut(target?.actor) ) return false;
   // §252 : le verdict attend la fin des dés 3D, puis se voit et s'entend chez tous.
   const rolls = await rolledAndShown(() => actor.rollSkill({ skill: "med", ability: "wis", target: FIRST_AID_DC }, { configure: true }));
-  const total = rolls?.[0]?.total;
+  const total = await settledTotal(rolls?.[0]);
   if ( !Number.isFinite(total) ) return false;
   if ( total < FIRST_AID_DC ) {
     notice(target, { key: "Assomme.SoinsRates" }, "refused", { all: true, action: "firstAid", outcome: "failure" });

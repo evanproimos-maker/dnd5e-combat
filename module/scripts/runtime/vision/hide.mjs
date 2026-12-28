@@ -15,7 +15,7 @@ import { takesBasicAction } from "../../adapter/turn/basics.mjs";
 import { hiddenEffectsOf, hiddenEffectData, enemiesSeeing } from "../../adapter/vision/hide.mjs";
 import { stealthRules } from "../../adapter/vision/stealth.mjs";
 import { route } from "../router.mjs";
-import { log, loc, notice, rolledAndShown } from "../shared.mjs";
+import { log, loc, notice, rolledAndShown, settledTotal } from "../shared.mjs";
 import { isSpellCast } from "../../adapter/items/scrolls.mjs";
 import { contentOf } from "../../adapter/content/content.mjs";
 import { waivedFor } from "../../adapter/spells/components.mjs";
@@ -154,7 +154,7 @@ export async function attemptHide(actor, token=null) {
   else {
     // §252 : le verdict attend la fin des dés 3D, puis se voit et s'entend chez tous.
     const rolls = await rolledAndShown(() => actor.rollSkill({ skill: "ste", target: HIDE_DC }, { configure: false }));
-    const total = rolls?.[0]?.total;
+    const total = await settledTotal(rolls?.[0]);
     if ( !Number.isFinite(total) ) return { hidden: false, reason: "noRoll" };
     if ( total < HIDE_DC ) {
       log(`hide: ${actor.name} fails (${total} vs DC ${HIDE_DC})`);
