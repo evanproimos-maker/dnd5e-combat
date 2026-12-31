@@ -665,6 +665,7 @@
     "heroicInspiration",
     "highJumpMenu",
     "hitChance",
+    "hitChanceAfterAttacks",
     "hitChancePlayers",
     "imposedAside",
     "imposedSettings",
