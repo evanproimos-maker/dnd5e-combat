@@ -128,3 +128,18 @@ export function hitChanceShows(level) {
     reasons: (level === "full") || (level === "percent") || (level === "advantage") };
 }
 
+/**
+ * The level players get for one creature when the percentage and the AC are learned from play (`hitChanceAfterAttacks` setting):
+ * as long as fewer than `after` attack rolls have been made against it, the reasons alone ("advantage"); then the level chosen
+ * for the players. Off at 0. A level that hides the percentage anyway ("advantage", "off") is left as it is.
+ * @param {string} level              The `hitChancePlayers` setting.
+ * @param {object} [seen]
+ * @param {number} [seen.attacks]     Attack rolls made against the creature, hit or miss (core/attack/attacks-against.mjs).
+ * @param {number} [seen.after]       The number the GM asks for; 0: no waiting.
+ * @returns {string}
+ */
+export function levelAfterAttacks(level, { attacks=0, after=0 }={}) {
+  if ( !(after > 0) || !hitChanceShows(level).percent ) return level;
+  return (attacks >= after) ? level : "advantage";
+}
+

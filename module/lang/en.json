@@ -430,6 +430,8 @@
   "DND5ECOMBAT.Reglage.hitChancePlayers.percent": "Percentage only",
   "DND5ECOMBAT.Reglage.hitChancePlayers.advantage": "Advantage and Disadvantage only",
   "DND5ECOMBAT.Reglage.hitChancePlayers.off": "Nothing",
+  "DND5ECOMBAT.Reglage.hitChanceAfterAttacks.Nom": "Hit chance: attacks before players see it",
+  "DND5ECOMBAT.Reglage.hitChanceAfterAttacks.Aide": "Off at 0. As at a real table, players do not know a creature's AC when the fight starts: against each creature they only see whether their attack has Advantage or Disadvantage and why, until this many attack rolls have been made against that creature in the fight, hit or miss, by anyone. From then on they see what the setting above allows, for that creature only. A creature nobody has attacked yet stays unknown, and the count ends with the fight. The GM always sees everything.",
   "DND5ECOMBAT.Reglage.coverPreview.Nom": "Cover preview",
   "DND5ECOMBAT.Reglage.coverPreview.Aide": "When hovering a target and a click would make an attack, the cursor badge shows the cover the target would have — Clear, Half Cover (+2 AC), Three-Quarters Cover (+5 AC) or Total Cover — and what grants it (obstacle, floor or ceiling, creature, area spell, status set by the GM), or the cover the attack ignores (Sharpshooter…). Shown even when the hit chance is hidden from players. A player only counts the creatures they can see: the attack's verdict is still the engine's. Nothing is placed on the scene.",
   "DND5ECOMBAT.Reglage.attackLine.Nom": "Line of attack",

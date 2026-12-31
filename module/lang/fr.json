@@ -430,6 +430,8 @@
   "DND5ECOMBAT.Reglage.hitChancePlayers.percent": "Pourcentage seul",
   "DND5ECOMBAT.Reglage.hitChancePlayers.advantage": "Avantage et désavantage seuls",
   "DND5ECOMBAT.Reglage.hitChancePlayers.off": "Rien",
+  "DND5ECOMBAT.Reglage.hitChanceAfterAttacks.Nom": "Chance de toucher : attaques avant que les joueurs la voient",
+  "DND5ECOMBAT.Reglage.hitChanceAfterAttacks.Aide": "Désactivé à 0. Comme à une vraie table, les joueurs ne connaissent pas la CA d'une créature au début du combat : contre chaque créature, ils voient seulement si leur attaque a l'avantage ou le désavantage et pourquoi, jusqu'à ce que ce nombre de jets d'attaque ait été fait contre cette créature pendant le combat, touchés ou ratés, par n'importe qui. Ensuite ils voient ce que le réglage ci-dessus permet, pour cette créature seulement. Une créature que personne n'a encore attaquée reste inconnue, et le compte s'arrête avec le combat. Le MJ voit toujours tout.",
   "DND5ECOMBAT.Reglage.coverPreview.Nom": "Aperçu de l'abri",
   "DND5ECOMBAT.Reglage.coverPreview.Aide": "Au survol d'une cible, quand un clic lancerait une attaque, la pastille au curseur indique l'abri qu'aurait la cible — Dégagé, abri partiel (+2 CA), supérieur (+5 CA) ou total — et ce qui le donne (obstacle, plancher ou plafond, créature, sort de zone, état posé par le MJ), ou l'abri que l'attaque ignore (Tireur d'élite…). Affiché même quand la chance de toucher est cachée aux joueurs. Un joueur ne voit compter que les créatures qu'il voit : le verdict de l'attaque reste celui du moteur. Rien n'est posé sur la scène.",
   "DND5ECOMBAT.Reglage.attackLine.Nom": "Ligne de visée",

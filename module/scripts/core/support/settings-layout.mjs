@@ -82,12 +82,12 @@ export const SETTINGS_TABS = Object.freeze([
     tools: [{ id: "factions", icon: "fa-solid fa-flag" }] },
   { id: "mouse", icon: "fa-solid fa-crosshairs",
     keys: ["clickToAttack", "targetingMode", "ammoPrompt", "releaseTargets", "situationalCursor", "targetingBanner",
-      "closeSheetOnUse", "hitChance", "hitChancePlayers", "coverPreview", "attackLine", "attackLineMelee", "attackLineCurve", "attackLinePulse"],
+      "closeSheetOnUse", "hitChance", "hitChancePlayers", "hitChanceAfterAttacks", "coverPreview", "attackLine", "attackLineMelee", "attackLineCurve", "attackLinePulse"],
     groups: [
       g("clickAttack", "fa-solid fa-hand-pointer", ["clickToAttack", "ammoPrompt"]),
       g("targeting", "fa-solid fa-crosshairs", ["targetingMode", "releaseTargets", "targetingBanner", "situationalCursor"]),
-      g("hitChance", "fa-solid fa-percent", ["hitChance", "hitChancePlayers", "coverPreview", "attackLine", "attackLineMelee", "attackLineCurve", "attackLinePulse"],
-        { sub: { attackLineMelee: offIf("attackLine", false), attackLineCurve: offIf("attackLine", false), attackLinePulse: offIf("attackLine", false) } }),   // §634
+      g("hitChance", "fa-solid fa-percent", ["hitChance", "hitChancePlayers", "hitChanceAfterAttacks", "coverPreview", "attackLine", "attackLineMelee", "attackLineCurve", "attackLinePulse"],
+        { sub: { hitChanceAfterAttacks: offIf("hitChancePlayers", "advantage", "off"), attackLineMelee: offIf("attackLine", false), attackLineCurve: offIf("attackLine", false), attackLinePulse: offIf("attackLine", false) } }),   // §634
       g("sheet", "fa-solid fa-id-card", ["closeSheetOnUse"])
     ] },
   // Issue #460: the context menu of actors — how it opens, then the settings of the entries it offers (moved here: same keys, same values).

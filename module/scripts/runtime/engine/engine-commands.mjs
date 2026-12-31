@@ -39,6 +39,7 @@ import { tallyAfter, stageAfter } from "../../core/rolls/tally.mjs";
 import { exhaustionAfterFailure } from "../../core/health/hp-moments.mjs";
 import { highestSlot } from "../../core/spells/slot-drain.mjs";
 import { noteAttack } from "../../adapter/attack/attacked-this-turn.mjs";
+import { countAttackAgainst } from "../../adapter/attack/attacks-against.mjs";
 import { windowAttackOutcome, windowDealsDamage, askHitReactions, windowIsDamaged, windowIsMissed, windowEnemyAttacked, windowSavesAgainst, askDamageGuardians, askAreaReactions, askOwnDamageReactions } from "./reactions.mjs";
 import { markConcentrationBreaker, resistanceIgnoredBy, fortifiedExtra } from "../characters/feats.mjs";
 import { liftToken } from "../spells/elevation-spells.mjs";
@@ -678,6 +679,8 @@ export const COMMANDS = {
       const attacked = resolution.targets.filter(t => !t.unaffected).map(t => fromUuidSync(t.token, { strict: false })?.actor).filter(Boolean);
       const activity = fromUuidSync(resolution.activity ?? "", { strict: false });
       await noteAttack(attacker, attacked, activity, { attackMode: attackMessage?.rolls?.[0]?.options?.attackMode ?? null });
+      // The attack rolls made against each creature, hit or miss: what the table has seen of its AC (`hitChanceAfterAttacks`).
+      await countAttackAgainst(attacked);
       return;
     }
     const damageMessage = game.messages.get(resolution.damageRoll?.messageId);

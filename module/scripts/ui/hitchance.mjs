@@ -4,12 +4,14 @@
  * draw it. The computation is in adapter/attack/hitchance.mjs, the formula in core/attack/hitchance.mjs.
  *
  * What a player sees is a world setting: percentage and AC (like BG3), percentage alone,
- * or nothing. The GM always sees everything.
+ * or nothing. The GM always sees everything. A second setting makes players learn it creature by creature: the reasons alone
+ * until a few attack rolls have been made against the target (adapter/attack/attacks-against.mjs).
  */
 
 import { MODULE_ID } from "../constants.mjs";
-import { asPercent, hitChanceShows } from "../core/attack/hitchance.mjs";
+import { asPercent, hitChanceShows, levelAfterAttacks } from "../core/attack/hitchance.mjs";
 import { hitChanceOf, saveChanceOf } from "../adapter/attack/hitchance.mjs";
+import { attacksAgainstActor } from "../adapter/attack/attacks-against.mjs";
 import { coverPreviewOf } from "../adapter/attack/cover-preview.mjs";
 import { coverPreviewText } from "../core/attack/cover-preview.mjs";
 import { badgePosition } from "../core/support/badge-position.mjs";
@@ -35,10 +37,16 @@ function element() {
   return badge;
 }
 
-/** What this client may see: "full", "percent", "advantage" (#247: the reasons for advantage only) or "off". */
-function reveal() {
+/**
+ * What this client may see: "full", "percent", "advantage" (#247: the reasons for advantage only) or "off". Of `target`
+ * (TokenDocument), a player sees the percentage and the AC only once enough attack rolls have been made against it, if the GM
+ * asks for that (`hitChanceAfterAttacks`).
+ */
+function reveal(target=null) {
   if ( !game.settings.get(MODULE_ID, "hitChance") ) return "off";
-  return game.user.isGM ? "full" : game.settings.get(MODULE_ID, "hitChancePlayers");
+  if ( game.user.isGM ) return "full";
+  return levelAfterAttacks(game.settings.get(MODULE_ID, "hitChancePlayers"),
+    { attacks: attacksAgainstActor(target?.actor), after: game.settings.get(MODULE_ID, "hitChanceAfterAttacks") });
 }
 
 function line(css, text) {
@@ -143,7 +151,7 @@ export function hideHitChance() {
  * @param {DOMRect|null} [options.at]         #33: place the badge under this rectangle (the context menu), not at the cursor.
  */
 export function showHitChance(event, attacker, target, activity, { posA, outOfReach=false, keys={}, attackMode=null, at=null }={}) {
-  const level = reveal();
+  const level = reveal(target);
   if ( activity?.type !== "attack" ) return hideHitChance();
   // #33: the Cover preview is displayed even when the hit chance is hidden from this client.
   const cover = previewLines(attacker, target, activity, posA, attackMode);
@@ -203,7 +211,7 @@ export function showHitChance(event, attacker, target, activity, { posA, outOfRe
  * disadvantage, automatic failure, Immunity, Legendary Resistance.
  */
 export function showSaveChance(event, caster, target, activity, { outOfReach=false }={}) {
-  const level = reveal();
+  const level = reveal(target);
   // #247: "advantage" shows nothing of a saving throw — its reasons are about the target (a resistance, a condition), not the
   // caster.
   if ( !hitChanceShows(level).percent || (activity?.type !== "save") ) return hideHitChance();
@@ -256,4 +264,8 @@ export function registerHitChance() {
       advantage: "DND5ECOMBAT.Reglage.hitChancePlayers.advantage",
       off: "DND5ECOMBAT.Reglage.hitChancePlayers.off"
     } });
+  // Players learn a creature's percentage and AC from the attacks made against it — decided by the GM for the table, off at 0.
+  game.settings.register(MODULE_ID, "hitChanceAfterAttacks", { scope: "world", config: true, type: Number, default: 0,
+    range: { min: 0, max: 10, step: 1 },
+    name: "DND5ECOMBAT.Reglage.hitChanceAfterAttacks.Nom", hint: "DND5ECOMBAT.Reglage.hitChanceAfterAttacks.Aide" });
 }
