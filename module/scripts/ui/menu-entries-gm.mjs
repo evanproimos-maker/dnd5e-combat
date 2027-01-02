@@ -1,6 +1,6 @@
 /**
  * The context menu's entries on a creature that are the GM's tools (roll request, effect applier, Heroic Inspiration, catalyst, a wait
- * to force), and the bug report. Taken out of ui/pointer-menu.mjs.
+ * to force, what the creature spent to give back), and the bug report. Taken out of ui/pointer-menu.mjs.
  */
 
 import { loc } from "../runtime/shared.mjs";
@@ -11,6 +11,8 @@ import { setHeroic } from "../runtime/rolls/heroic.mjs";
 import { atCostMenuEntry } from "./success-at-cost.mjs";
 import { armCatalyst, catalystArmed, catalystOf } from "../runtime/characters/catalyst.mjs";
 import { forceWait, waitsOf } from "../runtime/table/player-waits.mjs";
+import { givableTo, giveBackTo } from "../runtime/turn/give-back.mjs";
+import { openMenu } from "./pointer-menu.mjs";
 import { MENU_GROUPS, tagEntries } from "../core/table/menu-groups.mjs";
 
 /**
@@ -38,6 +40,11 @@ export function pushGroupRoll(entries, target) {
   for ( const wait of game.user.isGM ? waitsOf(target?.actor) : [] ) {
     entries.push({ icon: "fa-solid fa-forward", label: loc("Attente.Menu", { name: wait.userName, what: wait.label }), run: () => forceWait(wait.id) });
   }
+  // #530: GM, on a creature in the running fight — give back what it spent: its Action, its Bonus Action, its Reaction, its movement.
+  // One entry when it spent one thing; several: one entry that lists them (as the Unarmed Strikes, ui/menu-entries-token.mjs).
+  const back = givableTo(target).map(kind => ({ icon: "fa-solid fa-rotate-left", label: loc(`Rendre.Entree.${kind}`), run: () => giveBackTo(target, kind) }));
+  if ( back.length === 1 ) entries.push(back[0]);
+  else if ( back.length ) entries.push({ icon: "fa-solid fa-rotate-left", label: loc("Rendre.Choix"), run: event => openMenu(event, back) });
   // §380: "Bug report…" — the GM on any creature, a player on their own (this token's context is attached).
   tagEntries(entries, MENU_GROUPS.GM);
   const bug = debugMenuEntry(target);
